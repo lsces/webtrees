@@ -540,14 +540,14 @@ abstract class AbstractIndividualListModule extends AbstractModule implements Mo
         }
 
         $query
-            ->select([DB::binaryColumn('n_givn', 'n_givn'), new Expression('COUNT(*) AS count')])
+            ->select([DB::binaryColumn('n_givn', 'n_givn'), new Expression('COUNT(*) AS total')])
             ->groupBy([DB::binaryColumn('n_givn')]);
 
         foreach ($query->get() as $row) {
             $initial = I18N::language()->initialLetter(I18N::language()->normalize(I18N::strtoupper($row->n_givn)));
 
             $initials[$initial] ??= 0;
-            $initials[$initial] += (int) $row->count;
+            $initials[$initial] += (int) $row->total;
         }
 
         $count_unknown = $initials['@'] ?? 0;

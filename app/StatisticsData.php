@@ -149,10 +149,10 @@ readonly class StatisticsData
                 ->where('n_file', '=', $this->tree->id())
                 ->where('n_type', '<>', '_MARNM')
                 ->where('n_surn', '=', $top_surname)
-                ->select(['n_surn', new Expression('COUNT(n_surn) AS count')])
+                ->select(['n_surn', new Expression('COUNT(n_surn) AS total')])
                 ->groupBy(['n_surn'])
                 ->orderBy('n_surn')
-                ->pluck('count', 'n_surn')
+                ->pluck('total', 'n_surn')
                 ->map(static fn (string $count): int => (int) $count)
                 ->all();
         }
