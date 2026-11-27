@@ -376,7 +376,9 @@ trait ModuleDataFixTrait
             ->from('change')
             ->whereEqual('gedcom_id', $tree->id())
             ->whereEqual('status', ChangeStatus::Pending->value)
-            ->whereRaw('(old_gedcom LIKE ? OR new_gedcom LIKE ?)', [$pattern, $pattern])
+            ->whereNested(static fn (QueryBuilder $query): QueryBuilder => $query
+                ->whereLike('old_gedcom', $pattern)
+                ->orWhereLike('new_gedcom', $pattern))
             ->pluck('xref', in: Collection::class);
 
         return $records
