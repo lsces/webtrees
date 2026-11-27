@@ -62,6 +62,7 @@ class Session
 
         $url    = Validator::attributes($request)->string('base_url');
         $secure = parse_url($url, PHP_URL_SCHEME) === 'https';
+        $domain = (string) parse_url($url, PHP_URL_HOST);
         $path   = (string) parse_url($url, PHP_URL_PATH);
 
         // Paths containing UTF-8 characters need special handling.
@@ -72,6 +73,10 @@ class Session
         session_set_cookie_params([
             'lifetime' => 0,
             'path'     => $path . '/',
+            // Local change.  Sites that used the earlier illuminate-firebird fork hold a session cookie with this
+            // domain.  A host-only cookie of the same name and path would sit beside it, the browser would send both
+            // (the old one first), and every login would fail the CSRF check.  Same domain = it overwrites the old one.
+            'domain'   => $domain,
             'secure'   => $secure,
             'httponly' => true,
             'samesite' => 'Lax',
