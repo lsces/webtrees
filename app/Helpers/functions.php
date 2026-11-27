@@ -27,6 +27,13 @@ use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
+// Local change.  php-src only defines IMAGETYPE_SWC when zlib is compiled INTO PHP.  Distribution builds (openSUSE) build
+// zlib as a shared module, so the constant is missing, and tecnickcom/tc-lib-pdf-image (used for PDF reports) refers to it
+// without checking.  13 is its value.  (Same advice as the library's maintainer gave in tecnickcom/tc-lib-pdf-image#5.)
+if (!\defined('IMAGETYPE_SWC')) {
+    \define('IMAGETYPE_SWC', 13);
+}
+
 /**
  * Escape text for HTML content and attributes.
  */
