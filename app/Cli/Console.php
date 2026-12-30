@@ -45,6 +45,7 @@ final class Console extends Application
         Commands\TreeExport::class,
         Commands\TreeImport::class,
         Commands\TreeList::class,
+        Commands\TreePlaceUpdate::class,
         Commands\TreeSetting::class,
         Commands\UpdatePoFiles::class,
         Commands\UserEdit::class,
