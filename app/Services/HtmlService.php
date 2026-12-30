@@ -31,7 +31,10 @@ class HtmlService
     {
         // Constructing the sanitizer is slow, so create only when needed.
         $config = (new HtmlSanitizerConfig())
+            // Symfony truncates after 20K characters by default.
+            ->withMaxInputLength(-1)
             ->allowSafeElements()
+            ->allowRelativeLinks()
             ->allowRelativeMedias()
             // These can be abused by a malicious user,
             // but cKeditor creates style attributes and classes are

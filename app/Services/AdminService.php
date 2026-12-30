@@ -19,9 +19,9 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Services;
 
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\Database\Query\QueryBuilder;
 use Fisharebest\Webtrees\DB;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\ChangeStatus;
 use Fisharebest\Webtrees\Family;
 use Fisharebest\Webtrees\GedcomRecord;
@@ -157,7 +157,7 @@ class AdminService
             ->orderBy(DB::ascending('xrefs'))
             ->pluck(DB::alias(DB::groupConcat('d_gid'), 'xrefs'), in: Collection::class)
             ->map($distinct_order_by)
-            ->unique()
+            ->uniqueBy(static fn (string $xrefs): string => $xrefs)
             ->map(static fn (string $xrefs): array => array_map(static fn (string $xref): Individual => Registry::individualFactory()->make($xref, $tree), explode(',', $xrefs)))
             ->array();
 

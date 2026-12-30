@@ -41,6 +41,7 @@ class CompressResponse implements MiddlewareInterface
         'application/javascript',
         'application/json',
         'application/pdf',
+        'application/geo+json',
         'application/vnd.geo+json',
         'application/xml',
         'image/svg+xml',
@@ -106,6 +107,11 @@ class CompressResponse implements MiddlewareInterface
     {
         // Already encoded?
         if ($response->hasHeader('content-encoding')) {
+            return false;
+        }
+
+        // An empty body would become a non-empty stream, which a 204 response must not announce.
+        if ($response->getBody()->getSize() === 0) {
             return false;
         }
 

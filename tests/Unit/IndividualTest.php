@@ -19,9 +19,19 @@ declare(strict_types=1);
 
 namespace Fisharebest\Webtrees\Tests\Unit;
 
-use PHPUnit\Framework\Attributes\CoversClass;
+use Fisharebest\Webtrees\Enums\Sex;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Individual;
+use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tests\TestCase;
+use Fisharebest\Webtrees\Tree;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
+
+use function array_keys;
+use function iterator_to_array;
+use function strip_tags;
 
 #[CoversClass(Individual::class)]
 class IndividualTest extends TestCase
@@ -29,5 +39,71 @@ class IndividualTest extends TestCase
     public function testClassExists(): void
     {
         self::assertTrue(class_exists(Individual::class));
+    }
+
+    public function testDisplayNamesPreserveSelectedCompoundComponent(): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME Jo /Smith/\n1 NAME Jo /Smith Williams/\n2 SURN Smith,Williams\n1 DEAT Y", null, $tree);
+
+        self::assertCount(3, $individual->getAllNames());
+        self::assertSame([0, 1], array_keys(iterator_to_array($individual->getDisplayNames())));
+
+        $individual->setPrimaryName(2);
+        self::assertSame([0, 2], array_keys(iterator_to_array($individual->getDisplayNames())));
+    }
+
+    #[TestWith(['zh-Hans', '/张/', '张…', '@P.N. 张'])]
+    #[TestWith(['en-US', '/张/', '张…', '@P.N. 张'])]
+    #[TestWith(['zh-Hans', '/Zhang/', 'Zhang …', '@P.N. Zhang'])]
+    #[TestWith(['en-US', '/Zhang/', '… Zhang', '@P.N. Zhang'])]
+    #[TestWith(['hu', '/Nagy/', 'Nagy …', '@P.N. Nagy'])]
+    #[TestWith(['zh-Hans', 'San /Zhang/', 'San Zhang', 'San Zhang'])]
+    #[TestWith(['en-US', '/张/三', '张三', '张三'])]
+    public function testNameDisplayAndIndex(string $language, string $name, string $display, string $indexed): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+        I18N::init($language);
+
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME " . $name . "\n1 DEAT Y", null, $tree);
+        $primary = $individual->getAllNames()[0];
+
+        self::assertSame($display, strip_tags($primary['full']));
+        self::assertSame($indexed, $primary['fullNN']);
+    }
+
+    #[TestWith(['John "Big Jack" "Jim" /Doe/', 'John <q class="wt-nickname">Big Jack</q> <q class="wt-nickname">Jim</q> <span class="SURN">Doe</span>'])]
+    #[TestWith(['John "/Doe/" "Jack"', 'John &quot;<span class="SURN">Doe</span>&quot; <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John "/Doe/" James "Jack"', 'John &quot;<span class="SURN">Doe</span>&quot; James <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John "Rock & Roll" "O\'Brien" /Doe/', 'John <q class="wt-nickname">Rock &amp; Roll</q> <q class="wt-nickname">O&#039;Brien</q> <span class="SURN">Doe</span>'])]
+    #[TestWith(['John* /Doe/ "Jack"', '<span class="starredname">John</span> <span class="SURN">Doe</span> <q class="wt-nickname">Jack</q>'])]
+    #[TestWith(['John /Doe "Jack" Smith/', 'John <span class="SURN">Doe <q class="wt-nickname">Jack</q> Smith</span>'])]
+    #[TestWith(['太郎 "タロ" /山田/', '太郎 <q class="wt-nickname">タロ</q> <span class="SURN">山田</span>'])]
+    #[TestWith(['John /Doe "Jack/ Smith"', 'John <span class="SURN">Doe &quot;Jack</span> Smith&quot;'])]
+    #[TestWith(['John "Jack /Doe" Smith/ Jr.', 'John &quot;Jack <span class="SURN">Doe&quot; Smith</span> Jr.'])]
+    #[TestWith(['John "Jack /Doe/ Smith"', 'John &quot;Jack <span class="SURN">Doe</span> Smith&quot;'])]
+    #[TestWith(['John " /Doe "Jack"/', 'John &quot; <span class="SURN">Doe <q class="wt-nickname">Jack</q></span>'])]
+    public function testNicknameMarkup(string $name, string $markup): void
+    {
+        self::createDatabase();
+        $tree = (new TreeService(new GedcomImportService()))->create('names', 'Names');
+
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 NAME " . $name . "\n1 DEAT Y", null, $tree);
+
+        self::assertSame(
+            '<span class="NAME" dir="auto" translate="no">' . $markup . '</span>',
+            $individual->getAllNames()[0]['full'],
+        );
+    }
+
+    #[TestWith(["0 @I1@ INDI\n1 SEX U", Sex::Unknown])]
+    #[TestWith(['', Sex::Male])]
+    public function testSexPrefersPendingValueAndRetainsOriginalOnDeletion(string $pending, Sex $expected): void
+    {
+        $individual = new Individual('I1', "0 @I1@ INDI\n1 SEX M", $pending, self::createStub(Tree::class));
+
+        self::assertSame($expected, $individual->sex());
     }
 }

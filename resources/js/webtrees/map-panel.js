@@ -8,17 +8,17 @@ import { buildLeafletJsMap } from './map';
  * @param {object} options
  * @param {string} options.mapElementId
  * @param {object} options.leafletConfig
- * @param {HTMLElement} options.sidebar
+ * @param {HTMLElement|null} options.sidebar
  * @param {object} options.geoJsonData
  * @param {((feature: any, latlng: any) => L.Marker)} options.createMarker
- * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: L.MarkerClusterGroup, sidebar: HTMLElement}) => void} options.onEachFeature
+ * @param {(feature: any, layer: L.Layer, context: {map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, sidebar: HTMLElement|null}) => void} options.onEachFeature
  * @param {string|null} [options.sidebarHtml]
  * @param {string|null} [options.emptySidebarHtml]
  * @param {Array<Array<number>>|null} [options.fitBounds]
  * @param {'world'|'none'} [options.resetWithoutMarkers]
  * @param {(featureId: number) => string} [options.highlightSelector]
  * @param {string} [options.clearHighlightSelector]
- * @returns {{map: L.Map, markers: L.MarkerClusterGroup, hasFeatures: boolean}}
+ * @returns {{map: L.Map, markers: import('leaflet.markercluster').MarkerClusterGroup, hasFeatures: boolean}}
  */
 export function initializeFeaturePanelMap(options) {
   const {
@@ -42,33 +42,47 @@ export function initializeFeaturePanelMap(options) {
     inline: 'start',
   };
 
-  const markers = L.markerClusterGroup({
+  const padding = [50, 30];
+  const markers = new window.MarkerClusterGroup({
+    maxClusterRadius: 32,
     showCoverageOnHover: false,
+    zoomToBoundsOnClick: false,
+  });
+
+  markers.on('clusterclick clusterkeypress', ({ type, layer, originalEvent }) => {
+    if (originalEvent.defaultPrevented || (type === 'clusterkeypress' && originalEvent.key !== 'Enter')) {
+      return;
+    }
+
+    // Leave expandable clusters to Leaflet so overlapping markers can be spread out and collapsed.
+    if (!layer.getElement().hasAttribute('aria-expanded')) {
+      layer.zoomToBounds({ padding });
+    }
   });
 
   const map = buildLeafletJsMap(mapElementId, leafletConfig, (event) => {
     event.preventDefault();
 
     if (markers.getLayers().length > 0) {
-      map.flyToBounds(markers.getBounds(), { padding: [50, 30], maxZoom: 15 });
+      map.flyToBounds(markers.getBounds(), { padding, maxZoom: 15 });
     } else if (resetWithoutMarkers === 'world') {
       map.fitWorld();
     }
   });
 
-  if (sidebarHtml !== null) {
+  if (sidebar && sidebarHtml !== null) {
     sidebar.innerHTML = sidebarHtml;
   }
 
   const hasFeatures = Array.isArray(geoJsonData.features) && geoJsonData.features.length > 0;
 
   if (!hasFeatures) {
-    if (emptySidebarHtml !== null) {
+    if (sidebar && emptySidebarHtml !== null) {
       sidebar.innerHTML = emptySidebarHtml;
     }
 
     if (fitBounds !== null) {
-      map.fitBounds(fitBounds, { padding: [50, 30] });
+      map.fitBounds(fitBounds, { padding });
     } else {
       map.fitWorld();
     }
@@ -79,6 +93,10 @@ export function initializeFeaturePanelMap(options) {
   const geoJsonLayer = L.geoJson(geoJsonData, {
     pointToLayer: (feature, latlng) => {
       const marker = createMarker(feature, latlng);
+
+      if (!sidebar) {
+        return marker;
+      }
 
       return marker
         .on('popupopen', (popupEvent) => {
@@ -102,11 +120,10 @@ export function initializeFeaturePanelMap(options) {
   map.addLayer(markers);
 
   if (fitBounds !== null) {
-    map.fitBounds(fitBounds, { padding: [50, 30] });
+    map.fitBounds(fitBounds, { padding });
   } else {
-    map.fitBounds(markers.getBounds(), { padding: [50, 30], maxZoom: 15 });
+    map.fitBounds(markers.getBounds(), { padding, maxZoom: 15 });
   }
 
   return { map, markers, hasFeatures: true };
 }
-

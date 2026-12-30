@@ -23,6 +23,7 @@ use Fisharebest\Webtrees\Clock\SystemClock;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\Enums\Sex;
 use Fisharebest\Webtrees\Services\GedcomImportService;
+use Fisharebest\Webtrees\Services\SurnameService;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Services\UserService;
 use Fisharebest\Webtrees\StatisticsData;
@@ -43,7 +44,22 @@ class StatisticsDataTest extends TestCase
         self::createDatabase();
 
         $this->tree = (new TreeService(new GedcomImportService()))->create('test', 'Test');
-        $this->statistics = new StatisticsData($this->tree, new UserService(new SystemClock()));
+        $this->statistics = new StatisticsData($this->tree, new UserService(new SystemClock()), new SurnameService());
+    }
+
+    public function testCommonSurnamesRankIndividualsBeforeApplyingThresholdAndSort(): void
+    {
+        $import = new GedcomImportService();
+        $import->importRecord("0 @I1@ INDI\n1 NAME Juan /Pérez/ /García/\n1 NAME Juan /Pérez/\n1 DEAT Y", $this->tree, true);
+        $import->importRecord("0 @I2@ INDI\n1 NAME Ana /Pérez/\n1 NAME Ana /García/\n2 TYPE married\n1 DEAT Y", $this->tree, true);
+
+        $perez  = ['PEREZ' => ['Pérez' => 2]];
+        $garcia = ['GARCIA' => ['García' => 1]];
+        self::assertSame($perez, $this->statistics->commonSurnames(1, 0, 'alpha'));
+        self::assertSame($perez, $this->statistics->commonSurnames(10, 2, 'count'));
+        self::assertSame($perez + $garcia, $this->statistics->commonSurnames(2, 0, 'count'));
+        self::assertSame($garcia + $perez, $this->statistics->commonSurnames(2, 0, 'rcount'));
+        self::assertSame($garcia + $perez, $this->statistics->commonSurnames(2, 0, 'alpha'));
     }
 
     public function testEmptyAggregatesAndZeroLimits(): void
@@ -79,7 +95,7 @@ class StatisticsDataTest extends TestCase
         self::assertSame(4, $this->statistics->countHits('page', 'parameter'));
         self::assertSame(0, $this->statistics->countHits('page', 'other'));
         self::assertSame('F1', $this->statistics->familiesWithTheMostChildren(1)[0]->family->xref());
-        self::assertSame(['Example' => ['Example' => 2]], $this->statistics->commonSurnames(1, 1, 'alpha'));
+        self::assertSame(['EXAMPLE' => ['Example' => 2]], $this->statistics->commonSurnames(1, 1, 'alpha'));
         self::assertGreaterThan(0, $this->statistics->averageLifespanDays(Sex::Female));
         self::assertSame([['18th', 1], ['19th', 3]], $this->statistics->countEventsByCentury('BIRT'));
         self::assertCount(2, $this->statistics->statsAge());
@@ -95,5 +111,27 @@ class StatisticsDataTest extends TestCase
 
         self::assertSame('1700', $this->statistics->firstEventYear(['BIRT'], SortDirection::Ascending));
         self::assertSame('2000', $this->statistics->firstEventYear(['BIRT'], SortDirection::Descending));
+    }
+
+    public function testSpouseAgeRankingsUseEarliestBirthDates(): void
+    {
+        $import_service = new GedcomImportService();
+        $import_service->importRecord("0 @I1@ INDI\n1 NAME Range /Husband/\n1 SEX M\n1 BIRT\n2 DATE BET 1871 AND 1899", $this->tree, true);
+        $import_service->importRecord("0 @I2@ INDI\n1 NAME Range /Wife/\n1 SEX F\n1 BIRT\n2 DATE 11 JAN 1891", $this->tree, true);
+        $import_service->importRecord("0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@", $this->tree, true);
+        $import_service->importRecord("0 @I3@ INDI\n1 NAME Earlier /Husband/\n1 SEX M\n1 BIRT\n2 DATE 1 JAN 1900\n1 BIRT\n2 DATE 1 JAN 1898", $this->tree, true);
+        $import_service->importRecord("0 @I4@ INDI\n1 NAME Earlier /Wife/\n1 SEX F\n1 BIRT\n2 DATE 1 JAN 1890", $this->tree, true);
+        $import_service->importRecord("0 @F2@ FAM\n1 HUSB @I3@\n1 WIFE @I4@", $this->tree, true);
+
+        $younger_husband = $this->statistics->ageBetweenSpousesFMList();
+        self::assertStringContainsString('Earlier', $younger_husband);
+        self::assertStringContainsString('8 years', $younger_husband);
+        self::assertStringNotContainsString('Range', $younger_husband);
+        self::assertStringNotContainsString('10 years', $younger_husband);
+
+        $younger_wife = $this->statistics->ageBetweenSpousesMFList();
+        self::assertStringContainsString('Range', $younger_wife);
+        self::assertStringContainsString('20 years', $younger_wife);
+        self::assertStringNotContainsString('Earlier', $younger_wife);
     }
 }

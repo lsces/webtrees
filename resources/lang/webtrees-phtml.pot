@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webtrees 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-25 14:22+0000\n"
+"POT-Creation-Date: 2026-12-26 16:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,6 +25,7 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/data-fix-select.phtml
+#: resources/views/admin/database-information.phtml
 #: resources/views/admin/email-page.phtml
 #: resources/views/admin/fix-level-0-media.phtml
 #: resources/views/admin/map-import-form.phtml
@@ -110,7 +111,6 @@ msgstr ""
 #: resources/views/edit/edit-fact.phtml resources/views/edit/edit-record.phtml
 #: resources/views/edit/link-child-to-family.phtml
 #: resources/views/edit/link-spouse-to-individual.phtml
-#: resources/views/edit/new-individual.phtml
 #: resources/views/edit/raw-gedcom-fact.phtml
 #: resources/views/edit/raw-gedcom-record.phtml
 #: resources/views/edit/reorder-children.phtml
@@ -119,7 +119,6 @@ msgstr ""
 #: resources/views/edit/reorder-media.phtml
 #: resources/views/edit/reorder-names.phtml
 #: resources/views/edit/shared-note.phtml
-#: resources/views/modals/create-media-from-file.phtml
 #: resources/views/modals/footer-save-cancel.phtml
 #: resources/views/modules/custom-css-js/edit.phtml
 #: resources/views/modules/edit-block-config.phtml
@@ -210,7 +209,7 @@ msgstr ""
 #: resources/views/admin/broadcast.phtml resources/views/admin/email-page.phtml
 #: resources/views/contact-page.phtml resources/views/message-page.phtml
 #: resources/views/modules/user-messages/user-messages.phtml
-msgid "Send"
+msgid "send"
 msgstr ""
 
 #: resources/views/admin/changes-log.phtml
@@ -280,6 +279,7 @@ msgstr ""
 
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
+#: resources/views/admin/data-fix-page.phtml
 #: resources/views/admin/site-logs.phtml
 #: resources/views/modules/media-list/page.phtml
 #: resources/views/search-advanced-page.phtml
@@ -302,6 +302,7 @@ msgstr ""
 #: resources/views/admin/site-logs.phtml
 #: resources/views/admin/trees-export.phtml
 #: resources/views/modules/clippings/download.phtml
+#: resources/views/modules/share-anniversary/share.phtml
 #: resources/views/report-setup-page.phtml
 msgid "download"
 msgstr ""
@@ -314,8 +315,11 @@ msgstr ""
 #. I18N: A button label.
 #: resources/views/admin/changes-log.phtml
 #: resources/views/admin/clean-data.phtml resources/views/admin/locations.phtml
-#: resources/views/admin/site-logs.phtml
+#: resources/views/admin/modules.phtml resources/views/admin/site-logs.phtml
 #: resources/views/admin/users-cleanup.phtml
+#: resources/views/edit-account-page.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/modules/user-messages/user-messages.phtml
 msgid "delete"
 msgstr ""
 
@@ -355,7 +359,9 @@ msgstr ""
 msgid "All modules"
 msgstr ""
 
-#: resources/views/admin/components.phtml resources/views/admin/modules.phtml
+#: resources/views/admin/components.phtml
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/modules.phtml
 msgid "Module"
 msgstr ""
 
@@ -399,7 +405,9 @@ msgstr ""
 #: resources/views/admin/components.phtml
 #: resources/views/family-page-menu.phtml
 #: resources/views/individual-page-menu.phtml
-#: resources/views/media-page-menu.phtml resources/views/record-page-menu.phtml
+#: resources/views/media-page-menu.phtml
+#: resources/views/modules/stories/config.phtml
+#: resources/views/record-page-menu.phtml
 msgid "edit"
 msgstr ""
 
@@ -489,11 +497,15 @@ msgid "Clean up data folder"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
+msgid "GEDCOM tags"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
 msgid "Server information"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
-msgid "GEDCOM tags"
+msgid "Database information"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml resources/views/search-trees.phtml
@@ -514,6 +526,10 @@ msgstr ""
 
 #: resources/views/admin/control-panel.phtml
 msgid "Merge family trees"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml resources/views/admin/trees.phtml
+msgid "Privacy"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
@@ -611,6 +627,18 @@ msgstr ""
 #: resources/views/lists/submitters-table.phtml
 #: resources/views/record-page-links.phtml
 msgid "Submitters"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/modals/restriction-fields.phtml
+msgid "Show to members"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/trees-privacy.phtml
+#: resources/views/modals/restriction-fields.phtml
+msgid "Show to visitors"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
@@ -774,6 +802,29 @@ msgid "Other"
 msgstr ""
 
 #: resources/views/admin/control-panel.phtml
+msgid "Custom modules"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+#: resources/views/admin/database-information.phtml
+msgid "Version"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+#: resources/views/lists/sources-table.phtml
+#: resources/views/modals/source-fields.phtml
+msgid "Author"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+msgid "Support"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
+msgid "Disabled"
+msgstr ""
+
+#: resources/views/admin/control-panel.phtml
 #: resources/views/admin/media-upload.phtml
 msgid "Manage media"
 msgstr ""
@@ -803,18 +854,9 @@ msgstr ""
 msgid "Custom module"
 msgstr ""
 
-#. I18N: A button label.
 #: resources/views/admin/data-fix-page.phtml
-#: resources/views/admin/location-edit.phtml
-#: resources/views/layouts/default.phtml
-#: resources/views/modules/descendancy/sidebar.phtml
-#: resources/views/modules/fix-place-names/options.phtml
 #: resources/views/search-replace-page.phtml
-msgid "Search"
-msgstr ""
-
-#: resources/views/admin/data-fix-page.phtml
-msgid "Update all"
+msgid "update all"
 msgstr ""
 
 #: resources/views/admin/data-fix-page.phtml
@@ -853,7 +895,18 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "next"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
+#: resources/views/setup/step-3-database-type.phtml
+msgid "Database type"
+msgstr ""
+
+#: resources/views/admin/database-information.phtml
+msgid "Database tables"
 msgstr ""
 
 #: resources/views/admin/fix-level-0-media-action.phtml
@@ -1016,6 +1069,15 @@ msgstr ""
 msgid "continue"
 msgstr ""
 
+#. I18N: A button label.
+#: resources/views/admin/location-edit.phtml
+#: resources/views/layouts/default.phtml
+#: resources/views/modules/descendancy/sidebar.phtml
+#: resources/views/modules/fix-place-names/options.phtml
+#: resources/views/search-replace-page.phtml
+msgid "Search"
+msgstr ""
+
 #: resources/views/admin/location-edit.phtml
 msgid "Nothing found."
 msgstr ""
@@ -1117,7 +1179,7 @@ msgid "import file"
 msgstr ""
 
 #: resources/views/admin/locations.phtml
-msgid "Delete unused locations"
+msgid "delete unused locations"
 msgstr ""
 
 #: resources/views/admin/map-import-form.phtml
@@ -1151,6 +1213,12 @@ msgstr ""
 msgid "Add new, and update existing records"
 msgstr ""
 
+#. I18N: A button label.
+#: resources/views/admin/media-create.phtml
+#: resources/views/admin/trees-create.phtml
+msgid "create"
+msgstr ""
+
 #: resources/views/admin/media-upload.phtml
 msgid "Upload one or more media files from your local computer. Media files can be pictures, video, audio, or other formats."
 msgstr ""
@@ -1158,6 +1226,12 @@ msgstr ""
 #: resources/views/admin/media-upload.phtml
 #: resources/views/modals/media-file-fields.phtml
 msgid "Maximum upload size: "
+msgstr ""
+
+#: resources/views/admin/media-upload.phtml
+#: resources/views/modals/media-file-fields.phtml
+#, php-format
+msgid "%s KB"
 msgstr ""
 
 #: resources/views/admin/media-upload.phtml resources/views/admin/media.phtml
@@ -1286,10 +1360,6 @@ msgstr ""
 #: resources/views/admin/modules.phtml
 #, php-format
 msgid "Preferences exist for the module “%s”, but this module no longer exists."
-msgstr ""
-
-#: resources/views/admin/modules.phtml
-msgid "Delete the preferences for this module."
 msgstr ""
 
 #: resources/views/admin/modules.phtml
@@ -1741,8 +1811,7 @@ msgstr ""
 
 #: resources/views/admin/tags.phtml
 #: resources/views/admin/trees-preferences.phtml
-#: resources/views/edit/password.phtml resources/views/modules/faq/config.phtml
-#: resources/views/modules/stories/config.phtml
+#: resources/views/edit/password.phtml
 msgid "show"
 msgstr ""
 
@@ -1833,11 +1902,6 @@ msgstr ""
 msgid "Avoid spaces and punctuation. A family name might be a good choice."
 msgstr ""
 
-#. I18N: A button label.
-#: resources/views/admin/trees-create.phtml
-msgid "create"
-msgstr ""
-
 #: resources/views/admin/trees-create.phtml
 msgid "After creating the family tree, you will be able to import data from a GEDCOM file."
 msgstr ""
@@ -1884,14 +1948,6 @@ msgstr ""
 
 #: resources/views/admin/trees-import.phtml
 msgid "If you have created media objects in webtrees, and have subsequently edited this GEDCOM file using genealogy software that deletes media objects, then select this option to merge the current media objects with the new GEDCOM file."
-msgstr ""
-
-#: resources/views/admin/trees-import.phtml
-msgid "Add spaces where long lines were wrapped"
-msgstr ""
-
-#: resources/views/admin/trees-import.phtml
-msgid "If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces."
 msgstr ""
 
 #. I18N: A media path (e.g. c:\aaa\bbb\ccc\ddd.jpeg) in a GEDCOM file
@@ -2293,16 +2349,6 @@ msgstr ""
 msgid "Markdown is a simple system of formatting, used on websites such as Wikipedia. It uses unobtrusive punctuation characters to create headings and sub-headings, bold and italic text, lists, tables, etc."
 msgstr ""
 
-#. I18N: A configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Allow users to see raw GEDCOM records"
-msgstr ""
-
-#. I18N: Help text for the “Allow users to see raw GEDCOM records” configuration setting
-#: resources/views/admin/trees-preferences.phtml
-msgid "Setting this to <b>Yes</b> will place links on individuals, sources, and families to let users bring up another window containing the raw data taken right out of the GEDCOM file."
-msgstr ""
-
 #. I18N: Help text for the “GEDCOM errors” configuration setting
 #: resources/views/admin/trees-preferences.phtml
 msgid "Many genealogy programs create GEDCOM files with custom tags, and webtrees understands most of them. When unrecognized tags are found, this option lets you choose whether to ignore them or display a warning message."
@@ -2321,6 +2367,11 @@ msgstr ""
 #. I18N: Options for editing
 #: resources/views/admin/trees-preferences.phtml
 msgid "Edit preferences"
+msgstr ""
+
+#. I18N: A configuration setting
+#: resources/views/admin/trees-preferences.phtml
+msgid "Who can edit raw GEDCOM data"
 msgstr ""
 
 #: resources/views/admin/trees-preferences.phtml
@@ -2404,16 +2455,6 @@ msgstr ""
 
 #: resources/views/admin/trees-privacy.phtml
 msgid "members"
-msgstr ""
-
-#: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
-msgid "Show to visitors"
-msgstr ""
-
-#: resources/views/admin/trees-privacy.phtml
-#: resources/views/modals/restriction-fields.phtml
-msgid "Show to members"
 msgstr ""
 
 #. I18N: Help text for the “Family tree” configuration setting
@@ -2619,10 +2660,6 @@ msgstr[1] ""
 #: resources/views/admin/trees.phtml
 #: resources/views/lists/datatables-attributes.phtml
 msgid "Calculating…"
-msgstr ""
-
-#: resources/views/admin/trees.phtml
-msgid "Privacy"
 msgstr ""
 
 #: resources/views/admin/trees.phtml
@@ -2950,22 +2987,6 @@ msgstr ""
 msgid "Daitch-Mokotoff"
 msgstr ""
 
-#. I18N: A button label.
-#: resources/views/branches-page.phtml
-#: resources/views/modules/ancestors-chart/page.phtml
-#: resources/views/modules/compact-chart/page.phtml
-#: resources/views/modules/descendancy-chart/page.phtml
-#: resources/views/modules/family-book-chart/page.phtml
-#: resources/views/modules/fanchart/page.phtml
-#: resources/views/modules/hourglass-chart/page.phtml
-#: resources/views/modules/interactive-tree/page.phtml
-#: resources/views/modules/pedigree-chart/page.phtml
-#: resources/views/modules/pedigree-map/page.phtml
-#: resources/views/modules/relationships-chart/page.phtml
-#: resources/views/report-setup-page.phtml
-msgid "view"
-msgstr ""
-
 #: resources/views/chart-box.phtml
 msgid "Family with spouse"
 msgstr ""
@@ -2979,8 +3000,23 @@ msgstr ""
 msgid "Links"
 msgstr ""
 
+#. I18N: A button label. Apply the selected options.
+#: resources/views/components/apply.phtml
+msgid "apply"
+msgstr ""
+
 #: resources/views/components/datetime.phtml
 msgid "Never"
+msgstr ""
+
+#. I18N: A button label. Return to the previous page after saving.
+#: resources/views/components/save-and-return.phtml
+msgid "save and return"
+msgstr ""
+
+#. I18N: A button label. View the newly created record after saving.
+#: resources/views/components/save-and-return.phtml
+msgid "save and view"
 msgstr ""
 
 #: resources/views/contact-page.phtml
@@ -3072,7 +3108,6 @@ msgstr ""
 
 #: resources/views/edit/icon-fact-copy.phtml
 #: resources/views/individual-page-name.phtml
-#: resources/views/modules/share-url/share.phtml
 msgid "Copy"
 msgstr ""
 
@@ -3196,11 +3231,6 @@ msgstr ""
 
 #: resources/views/edit/link-child-to-family.phtml
 msgid "A child may have more than one set of parents. The relationship between the child and the parents can be biological, legal, or based on local culture and tradition. If no pedigree is specified, then a biological relationship will be assumed."
-msgstr ""
-
-#. I18N: A button label.
-#: resources/views/edit/new-individual.phtml
-msgid "go to new individual"
 msgstr ""
 
 #: resources/views/edit/password.phtml
@@ -3510,17 +3540,17 @@ msgid "Not recorded"
 msgstr ""
 
 #: resources/views/fact-date.phtml
+#, php-format
+msgid "%s after death"
+msgstr ""
+
+#: resources/views/fact-date.phtml
 msgid "(on the date of death)"
 msgstr ""
 
 #: resources/views/fact-date.phtml
 #, php-format
 msgid "(%s after death)"
-msgstr ""
-
-#: resources/views/fact-date.phtml
-#, php-format
-msgid "%s after death"
 msgstr ""
 
 #: resources/views/fact-date.phtml resources/views/lists/families-table.phtml
@@ -3878,6 +3908,8 @@ msgstr ""
 #: resources/views/setup/step-4-database-sqlite.phtml
 #: resources/views/setup/step-4-database-sqlsrv.phtml
 #: resources/views/setup/step-5-administrator.phtml
+#: resources/views/setup/step-5-phpgedview.phtml
+#: resources/views/setup/step-5-webtrees.phtml
 msgid "previous"
 msgstr ""
 
@@ -4256,11 +4288,6 @@ msgstr ""
 #: resources/views/lists/sources-table.phtml
 #: resources/views/modals/source-fields.phtml
 msgid "Abbreviation"
-msgstr ""
-
-#: resources/views/lists/sources-table.phtml
-#: resources/views/modals/source-fields.phtml
-msgid "Author"
 msgstr ""
 
 #: resources/views/lists/sources-table.phtml
@@ -5075,6 +5102,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept"
 msgstr ""
 
@@ -5085,6 +5113,7 @@ msgstr ""
 
 #: resources/views/modules/privacy-policy/footer.phtml
 #: resources/views/modules/privacy-policy/page.phtml
+#: resources/views/pending-changes-page.phtml
 msgid "accept all"
 msgstr ""
 
@@ -5287,12 +5316,12 @@ msgstr ""
 msgid "Reminder email frequency (days)"
 msgstr ""
 
-#: resources/views/modules/share-anniversary/share.phtml
-msgid "Download"
+#: resources/views/modules/share-url/share.phtml
+msgid "The URL was copied to the clipboard"
 msgstr ""
 
 #: resources/views/modules/share-url/share.phtml
-msgid "The URL was copied to the clipboard"
+msgid "copy"
 msgstr ""
 
 #: resources/views/modules/sources-tab/tab.phtml
@@ -5491,10 +5520,6 @@ msgstr ""
 
 #: resources/views/modules/statistics-chart/custom.phtml
 msgid "Africa"
-msgstr ""
-
-#: resources/views/modules/statistics-chart/custom.phtml
-msgid "show the chart"
 msgstr ""
 
 #: resources/views/modules/statistics-chart/family-totals.phtml
@@ -5764,7 +5789,7 @@ msgid "RE: "
 msgstr ""
 
 #: resources/views/modules/user-messages/user-messages.phtml
-msgid "Reply"
+msgid "reply"
 msgstr ""
 
 #: resources/views/modules/user-messages/user-messages.phtml
@@ -5772,7 +5797,7 @@ msgid "Are you sure you want to delete this message? It cannot be retrieved late
 msgstr ""
 
 #: resources/views/modules/user-messages/user-messages.phtml
-msgid "Delete selected messages"
+msgid "delete selected messages"
 msgstr ""
 
 #: resources/views/modules/yahrzeit/config.phtml
@@ -5821,7 +5846,7 @@ msgid "Reject"
 msgstr ""
 
 #: resources/views/pending-changes-page.phtml
-msgid "Accept all changes"
+msgid "reject"
 msgstr ""
 
 #: resources/views/pending-changes-page.phtml
@@ -5829,7 +5854,7 @@ msgid "Are you sure you want to reject all the changes to this family tree?"
 msgstr ""
 
 #: resources/views/pending-changes-page.phtml
-msgid "Reject all changes"
+msgid "reject all"
 msgstr ""
 
 #: resources/views/place-hierarchy.phtml
@@ -5887,6 +5912,10 @@ msgstr ""
 msgid "We will now send a confirmation email to the address <b>%s</b>. You must verify your account request by following instructions in the confirmation email. If you do not confirm your account request within seven days, your application will be rejected automatically. You will have to apply again.<br><br>After you have followed the instructions in the confirmation email, the administrator still has to approve your request before your account can be used.<br><br>To sign in to this website, you will need to know your username and password."
 msgstr ""
 
+#: resources/views/report-setup-page.phtml
+msgid "view"
+msgstr ""
+
 #: resources/views/search-advanced-page.phtml
 msgid "Add more fields"
 msgstr ""
@@ -5914,11 +5943,6 @@ msgstr ""
 
 #: resources/views/search-replace-page.phtml
 msgid "Entire record"
-msgstr ""
-
-#. I18N: A button label.
-#: resources/views/search-replace-page.phtml
-msgid "replace"
 msgstr ""
 
 #. I18N: select all (of a list of options)
@@ -5987,10 +6011,6 @@ msgstr ""
 
 #: resources/views/setup/step-3-database-type.phtml
 msgid "webtrees needs a database to store your genealogy data."
-msgstr ""
-
-#: resources/views/setup/step-3-database-type.phtml
-msgid "Database type"
 msgstr ""
 
 #: resources/views/setup/step-4-database-firebird.phtml
@@ -6119,6 +6139,46 @@ msgstr ""
 
 #: resources/views/setup/step-5-administrator.phtml
 msgid "This must be at least six characters long. It is case-sensitive."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "Import from PhpGedView"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView tables were found in this database. webtrees will be installed into new tables, and the data will be migrated across."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the migration, allow the GEDCOM import to complete and review each tree’s privacy settings."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. If you use a different media folder for a tree, move it into the webtrees data folder, keeping its subfolder structure. Media files are not moved automatically."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "If you used the PhpGedView media firewall, also move media files from its protected folder. Check each tree’s media folder setting after the upgrade."
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView table prefix"
+msgstr ""
+
+#: resources/views/setup/step-5-phpgedview.phtml
+msgid "PhpGedView index folder"
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "An existing webtrees installation was found in this database. All data will be preserved."
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "This database predates webtrees 1.4.0, which replaced the media firewall. After the upgrade, you may need to move your media folder from media/ to data/media/. These paths are relative to the installation folder. Media files already stored in the webtrees data folder do not need to be moved."
+msgstr ""
+
+#: resources/views/setup/step-5-webtrees.phtml
+msgid "If you use a different media folder for a tree or a custom protected folder, you may need to move its media files into the webtrees data folder after the upgrade, keeping the tree’s media subfolder structure. Check each tree’s media folder setting after the upgrade. Media files are not moved automatically."
 msgstr ""
 
 #: resources/views/statistics/families/top10-list-age.phtml

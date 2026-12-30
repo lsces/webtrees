@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace Fisharebest\Webtrees;
 
 use Closure;
+use Fisharebest\Encoding\UTF8;
 use Fisharebest\ExtCalendar\GregorianCalendar;
 use Fisharebest\Webtrees\Comparators\IndividualComparator;
 use Fisharebest\Webtrees\Contracts\UserInterface;
-use Fisharebest\Webtrees\Elements\PedigreeLinkageType;
-use Fisharebest\Webtrees\Encodings\UTF8;
 use Fisharebest\Webtrees\Enums\AccessLevel;
 use Fisharebest\Webtrees\Enums\DateType;
 use Fisharebest\Webtrees\Enums\Sex;
@@ -35,6 +34,11 @@ use function array_key_exists;
 use function count;
 use function in_array;
 use function preg_match;
+use function preg_replace;
+use function str_replace;
+use function strpos;
+use function strrpos;
+use function substr_replace;
 
 /**
  * A GEDCOM individual (INDI) object.
@@ -599,7 +603,7 @@ class Individual extends GedcomRecord
      */
     public function sex(): Sex
     {
-        if (preg_match('/\n1 SEX ([MFUX])/', $this->gedcom . $this->pending, $match)) {
+        if (preg_match('/\n1 SEX ([MFUX])/', $this->pending . $this->gedcom, $match)) {
             return Sex::from($match[1]);
         }
 
@@ -692,134 +696,21 @@ class Individual extends GedcomRecord
     }
 
     /**
-     * Get a list of step-parent families.
+     * Display each recorded name once, preserving the selected index for a compound surname.
      *
-     * @return Collection<Family>
+     * @return iterable<int,array<string,string>>
      */
-    public function childStepFamilies(): Collection
+    public function getDisplayNames(): iterable
     {
-        $step_families = new Collection();
-        $families      = $this->childFamilies();
-        foreach ($families as $family) {
-            foreach ($family->spouses() as $parent) {
-                foreach ($parent->spouseFamilies() as $step_family) {
-                    if (!$families->contains($step_family)) {
-                        $step_families->push($step_family);
-                    }
-                }
+        $names   = $this->getAllNames();
+        $primary = $this->getPrimaryName();
+
+        foreach ($names as $index => $name) {
+            $display_index = $name['name_id'] === $names[$primary]['name_id'] ? $primary : (int) $name['name_id'];
+            if ($index === $display_index) {
+                yield $index => $name;
             }
         }
-
-        return $step_families->unique();
-    }
-
-    /**
-     * Get a list of step-parent families.
-     *
-     * @return Collection<Family>
-     */
-    public function spouseStepFamilies(): Collection
-    {
-        $step_families = [];
-        $families      = $this->spouseFamilies();
-
-        foreach ($families as $family) {
-            $spouse = $family->spouse($this);
-
-            if ($spouse instanceof self) {
-                foreach ($family->spouse($this)->spouseFamilies() as $step_family) {
-                    if (!$families->contains($step_family)) {
-                        $step_families[] = $step_family;
-                    }
-                }
-            }
-        }
-
-        return new Collection($step_families);
-    }
-
-    /**
-     * A label for a parental family group
-     */
-    public function getChildFamilyLabel(Family $family): string
-    {
-        $fact = $this->facts(['FAMC'])->first(static fn (Fact $fact): bool => $fact->target() === $family);
-
-        if ($fact instanceof Fact) {
-            $pedigree = $fact->attribute('PEDI');
-        } else {
-            $pedigree = '';
-        }
-
-        $values = [
-            PedigreeLinkageType::VALUE_BIRTH   => I18N::translate('Family with parents'),
-            PedigreeLinkageType::VALUE_ADOPTED => I18N::translate('Family with adoptive parents'),
-            PedigreeLinkageType::VALUE_FOSTER  => I18N::translate('Family with foster parents'),
-            /* I18N: “sealing” is a Mormon ceremony. */
-            PedigreeLinkageType::VALUE_SEALING => I18N::translate('Family with sealing parents'),
-            /* I18N: “rada” is an Arabic word, pronounced “ra DAH”. It is child-to-parent pedigree, established by wet-nursing. */
-            PedigreeLinkageType::VALUE_RADA    => I18N::translate('Family with rada parents'),
-        ];
-
-        return $values[$pedigree] ?? $values[PedigreeLinkageType::VALUE_BIRTH];
-    }
-
-    /**
-     * Create a label for a step family
-     */
-    public function getStepFamilyLabel(Family $step_family): string
-    {
-        foreach ($this->childFamilies() as $family) {
-            if ($family !== $step_family) {
-                // Must be a step-family
-                foreach ($family->spouses() as $parent) {
-                    foreach ($step_family->spouses() as $step_parent) {
-                        if ($parent === $step_parent) {
-                            // One common parent - must be a step family
-                            if ($parent->sex() === Sex::Male) {
-                                // Father’s family with someone else
-                                if ($step_family->spouse($step_parent) instanceof Individual) {
-                                    /* I18N: A step-family. %s is an individual’s name */
-                                    return I18N::translate('Father’s family with %s', $step_family->spouse($step_parent)->fullName());
-                                }
-
-                                /* I18N: A step-family. */
-                                return I18N::translate('Father’s family with an unknown individual');
-                            }
-
-                            // Mother’s family with someone else
-                            if ($step_family->spouse($step_parent) instanceof Individual) {
-                                /* I18N: A step-family. %s is an individual’s name */
-                                return I18N::translate('Mother’s family with %s', $step_family->spouse($step_parent)->fullName());
-                            }
-
-                            /* I18N: A step-family. */
-                            return I18N::translate('Mother’s family with an unknown individual');
-                        }
-                    }
-                }
-            }
-        }
-
-        // Perahps same parents - but a different family record?
-        return I18N::translate('Family with parents');
-    }
-
-    /**
-     * Get the description for the family.
-     *
-     * For example, "XXX's family with new wife".
-     */
-    public function getSpouseFamilyLabel(Family $family): string
-    {
-        $spouse = $family->spouse($this);
-
-        if ($spouse instanceof Individual) {
-            /* I18N: %s is the spouse name */
-            return I18N::translate('Family with %s', $spouse->fullName());
-        }
-
-        return $family->fullName();
     }
 
     /**
@@ -863,52 +754,17 @@ class Individual extends GedcomRecord
 
         $sublevel = 1 + (int) substr($gedcom, 0, 1);
         $GIVN     = preg_match('/\n' . $sublevel . ' GIVN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
-        $SURN     = preg_match('/\n' . $sublevel . ' SURN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
+        $surn     = preg_match('/\n' . $sublevel . ' SURN (.+)/', $gedcom, $match) === 1 ? $match[1] : '';
 
-        // SURN is an comma-separated list of surnames...
-        if ($SURN !== '') {
-            $SURNS = preg_split('/ *, */', $SURN);
-        } else {
-            $SURNS = [];
-        }
-
-        // ...so is GIVN - but nobody uses it like that
+        // GIVN can be a comma-separated list of given names.
         $GIVN = str_replace('/ *, */', ' ', $GIVN);
 
         ////////////////////////////////////////////////////////////////////////////
         // Extract the components from NAME - use for the "full" names
         ////////////////////////////////////////////////////////////////////////////
 
-        // Fix bad slashes. e.g. 'John/Smith' => 'John/Smith/'
-        if (substr_count($value, '/') % 2 === 1) {
-            $value .= '/';
-        }
-
-        // GEDCOM uses "//" to indicate an unknown surname
-        $full = preg_replace('/\/\//', '/@N.N./', $value);
-
-        // Extract the surname.
-        // Note, there may be multiple surnames, e.g. Jean /Vasquez/ y /Cortes/
-        if (preg_match('/\/.*\//', $full, $match)) {
-            $surname = str_replace('/', '', $match[0]);
-        } else {
-            $surname = '';
-        }
-
-        // If we don’t have a SURN record, extract it from the NAME
-        if (!$SURNS) {
-            if (preg_match_all('/\/([^\/]*)\//', $full, $matches)) {
-                // There can be many surnames, each wrapped with '/'
-                $SURNS = $matches[1];
-                foreach ($SURNS as $n => $raw_surn) {
-                    // Remove surname prefixes, such as "van de ", "d'" and "'t " (lower case only)
-                    $SURNS[$n] = preg_replace('/^(?:[a-z]+ |[a-z]+\' ?|\'[a-z]+ )+/', '', $raw_surn);
-                }
-            } else {
-                // It is valid not to have a surname at all
-                $SURNS = [''];
-            }
-        }
+        $full    = Surname::normalizeName($value);
+        $surname = Surname::fromNormalizedName($full, $surn);
 
         // If we don’t have a GIVN record, extract it from the NAME
         if ($GIVN === '') {
@@ -922,49 +778,51 @@ class Individual extends GedcomRecord
             $GIVN = preg_replace('/^ | $/', '', $GIVN);
         }
 
-        // Add placeholder for unknown given name
+        // Keep the indexed name independent of the viewer's language.
+        $fullNN = $full;
         if ($GIVN === null || $GIVN === '') {
-            $GIVN = self::PRAENOMEN_NESCIO;
-            $pos  = (int) strpos($full, '/');
-            $full = substr($full, 0, $pos) . '@P.N. ' . substr($full, $pos);
-        }
+            $GIVN   = self::PRAENOMEN_NESCIO;
+            $fullNN = substr_replace($full, $GIVN . ' ', (int) strpos($full, '/'), 0);
 
-        // Remove slashes - they don’t get displayed
-        // $fullNN keeps the @N.N. placeholders, for the database
-        // $full is for display on-screen
-        $fullNN = str_replace('/', '', $full);
+            $east_asian = I18N::textScript($full)->isEastAsian();
+            $last_slash = strrpos($full, '/');
+            if ($last_slash !== false && ($east_asian || I18N::language()->surnameFirst())) {
+                $separator = $east_asian ? '' : ' ';
+                $full = substr_replace($full, $separator . $GIVN, $last_slash + 1, 0);
+            } else {
+                $full = $fullNN;
+            }
+        }
 
         // Insert placeholders for any missing/unknown names
         $full = str_replace(self::NOMEN_NESCIO, I18N::translateContext('Unknown surname', '…'), $full);
         $full = str_replace(self::PRAENOMEN_NESCIO, I18N::translateContext('Unknown given name', '…'), $full);
         // Format for display
         $full = '<span class="NAME" dir="auto" translate="no">' . preg_replace('/\/([^\/]*)\//', '<span class="SURN">$1</span>', e($full)) . '</span>';
-        // Localise quotation marks around the nickname
-        $full = preg_replace_callback('/&quot;([^&]*)&quot;/', static fn (array $matches): string => '<q class="wt-nickname">' . $matches[1] . '</q>', $full);
+        // A nickname starts without whitespace and ends at the next quote, without crossing surname markup.
+        $full = preg_replace('/&quot;(?!\s)([^<]*?)&quot;/u', '<q class="wt-nickname">$1</q>', $full);
 
         // A suffix of “*” indicates a preferred name
         $full = preg_replace('/([^ >\x{200C}]*)\*/u', '<span class="starredname">\\1</span>', $full);
 
-        // Remove prefered-name indicater - they don’t go in the database
+        // Slashes and preferred-name markers are not part of the indexed name.
         $GIVN   = str_replace('*', '', $GIVN);
-        $fullNN = str_replace('*', '', $fullNN);
+        $fullNN = str_replace(['/', '*'], '', $fullNN);
 
-        foreach ($SURNS as $sort_surn) {
-            // Scottish 'Mc and Mac ' prefixes both sort under 'Mac'
-            if (strcasecmp(substr($sort_surn, 0, 2), 'Mc') === 0) {
-                $sort_surn = substr_replace($sort_surn, 'Mac', 0, 2);
-            } elseif (strcasecmp(substr($sort_surn, 0, 4), 'Mac ') === 0) {
-                $sort_surn = substr_replace($sort_surn, 'Mac', 0, 4);
-            }
+        // Keep components of one recorded name together, even when two names look identical.
+        $name_id = (string) count($this->getAllNames);
 
+        // A name without a surname still needs one entry in the name index.
+        foreach ($surname->isAbsent() ? [''] : $surname->components as $sort_surn) {
             $this->getAllNames[] = [
+                'name_id' => $name_id,
                 'type'    => $type,
                 'sort'    => $sort_surn . ',' . $GIVN,
                 'full'    => $full,
                 // This is used for display
                 'fullNN'  => $fullNN,
                 // This goes into the database
-                'surname' => $surname,
+                'surname' => $surname->display,
                 // This goes into the database
                 'givn'    => $GIVN,
                 // This goes into the database

@@ -40,43 +40,46 @@ use Fisharebest\Collection\Collection;
 
     <h2><?= I18N::translate('Select a GEDCOM file to import') ?></h2>
 
-    <div class="row mb-3">
-        <label class="col-form-label col-sm-4">
-            <input type="radio" name="source" id="import-client" value="client" checked>
-            <?= I18N::translate('A file on your computer') ?>
-        </label>
-        <div class="col-sm-8">
-            <input id="import-client-file" type="file" name="client_file" class="form-control">
-        </div>
-    </div>
-
-    <div class="row mb-3">
-        <label class="col-form-label col-sm-4">
-            <input type="radio" name="source" id="import-server" value="server">
-            <?= I18N::translate('A file on the server') ?>
-        </label>
-        <div class="col-sm-8">
-            <div class="input-group" dir="ltr">
-                <span class="input-group-text" dir="ltr">
-                    <?= e($data_folder) ?>
-                </span>
-
-                <select name="server_file" class="form-select" dir="ltr" id="import-server-file">
-                    <option selected="selected" value="">&nbsp;</option>
-                    <?php foreach ($gedcom_files as $gedcom_file) : ?>
-                        <option value="<?= e($gedcom_file) ?>" <?= $gedcom_file === $default_gedcom_file ? 'selected' : '' ?>>
-                            <?= e($gedcom_file) ?>
-                        </option>
-                    <?php endforeach ?>
-                    <?php if ($gedcom_files->isEmpty()) : ?>
-                        <option disabled selected>
-                            <?= I18N::translate('No GEDCOM files found.') ?>
-                        </option>
-                    <?php endif ?>
-                </select>
+    <fieldset>
+        <?= view('components/legend', ['label' => I18N::translate('Select a GEDCOM file to import')]) ?>
+        <div class="row mb-3">
+            <label class="col-form-label col-sm-4">
+                <input type="radio" name="source" id="import-client" value="client" checked>
+                <?= I18N::translate('A file on your computer') ?>
+            </label>
+            <div class="col-sm-8">
+                <input id="import-client-file" aria-label="<?= I18N::translate('A file on your computer') ?>" type="file" name="client_file" class="form-control">
             </div>
         </div>
-    </div>
+
+        <div class="row mb-3">
+            <label class="col-form-label col-sm-4">
+                <input type="radio" name="source" id="import-server" value="server">
+                <?= I18N::translate('A file on the server') ?>
+            </label>
+            <div class="col-sm-8">
+                <div class="input-group" dir="ltr">
+                    <span class="input-group-text" dir="ltr">
+                        <?= e($data_folder) ?>
+                    </span>
+
+                    <select name="server_file" class="form-select" dir="ltr" id="import-server-file" aria-label="<?= I18N::translate('A file on the server') ?>">
+                        <option selected="selected" value="">&nbsp;</option>
+                        <?php foreach ($gedcom_files as $gedcom_file) : ?>
+                            <option value="<?= e($gedcom_file) ?>" <?= $gedcom_file === $default_gedcom_file ? 'selected' : '' ?>>
+                                <?= e($gedcom_file) ?>
+                            </option>
+                        <?php endforeach ?>
+                        <?php if ($gedcom_files->isEmpty()) : ?>
+                            <option disabled selected>
+                                <?= I18N::translate('No GEDCOM files found.') ?>
+                            </option>
+                        <?php endif ?>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </fieldset>
 
     <hr>
 
@@ -108,21 +111,6 @@ use Fisharebest\Collection\Collection;
     </div>
 
     <div class="row mb-3">
-        <div class="col-sm-3">
-            <?= I18N::translate('Add spaces where long lines were wrapped') ?>
-        </div>
-
-        <div class="col-sm-9">
-            <div class="form-check">
-                <input type="checkbox" class="form-check-input" name="WORD_WRAPPED_NOTES" id="WORD_WRAPPED_NOTES" value="1" <?= $tree->getPreference('WORD_WRAPPED_NOTES') === '1' ? 'checked' : '' ?>>
-                <label for="WORD_WRAPPED_NOTES" class="form-check-label">
-                    <?= I18N::translate('If you created this GEDCOM file using genealogy software that omits spaces when splitting long lines, then select this option to reinsert the missing spaces.') ?>
-                </label>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-3">
         <label for="GEDCOM_MEDIA_PATH" class="col-sm-3">
             <?= /* I18N: A media path (e.g. c:\aaa\bbb\ccc\ddd.jpeg) in a GEDCOM file */ I18N::translate('Remove the GEDCOM media path from filenames') ?>
         </label>
@@ -139,6 +127,7 @@ use Fisharebest\Collection\Collection;
     <hr>
 
     <button type="submit" class="btn btn-primary">
+        <?= view('icons/save') ?>
         <?= /* I18N: A button label. */ I18N::translate('continue') ?>
     </button>
 

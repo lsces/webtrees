@@ -55,6 +55,7 @@ use Fisharebest\Webtrees\Http\Controllers\CreateSource;
 use Fisharebest\Webtrees\Http\Controllers\CreateSubmission;
 use Fisharebest\Webtrees\Http\Controllers\CreateSubmitter;
 use Fisharebest\Webtrees\Http\Controllers\CreateTree;
+use Fisharebest\Webtrees\Http\Controllers\DatabaseInformation;
 use Fisharebest\Webtrees\Http\Controllers\DataFix;
 use Fisharebest\Webtrees\Http\Controllers\DataFixData;
 use Fisharebest\Webtrees\Http\Controllers\DataFixPage;
@@ -102,6 +103,7 @@ use Fisharebest\Webtrees\Http\Controllers\ManageMedia;
 use Fisharebest\Webtrees\Http\Controllers\ManageMediaData;
 use Fisharebest\Webtrees\Http\Controllers\ManageTrees;
 use Fisharebest\Webtrees\Http\Controllers\MapDataAdd;
+use Fisharebest\Webtrees\Http\Controllers\MapDataCoordinates;
 use Fisharebest\Webtrees\Http\Controllers\MapDataDelete;
 use Fisharebest\Webtrees\Http\Controllers\MapDataDeleteUnused;
 use Fisharebest\Webtrees\Http\Controllers\MapDataEdit;
@@ -119,6 +121,8 @@ use Fisharebest\Webtrees\Http\Controllers\MergeRecords;
 use Fisharebest\Webtrees\Http\Controllers\MergeTrees;
 use Fisharebest\Webtrees\Http\Controllers\Message;
 use Fisharebest\Webtrees\Http\Controllers\MessageSelect;
+use Fisharebest\Webtrees\Http\Controllers\Messages;
+use Fisharebest\Webtrees\Http\Controllers\MessagesData;
 use Fisharebest\Webtrees\Http\Controllers\ModuleDeleteSettings;
 use Fisharebest\Webtrees\Http\Controllers\ModulesAll;
 use Fisharebest\Webtrees\Http\Controllers\ModulesAnalytics;
@@ -198,6 +202,7 @@ use Fisharebest\Webtrees\Http\Controllers\TomSelectLocation;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectMediaObject;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectNote;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectPlace;
+use Fisharebest\Webtrees\Http\Controllers\TomSelectRelatives;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectRepository;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectSharedNote;
 use Fisharebest\Webtrees\Http\Controllers\TomSelectSource;
@@ -247,6 +252,7 @@ class WebRoutes
             $routes->add('/check-now', CheckForNewVersionNow::class);
             $routes->add('/broadcast/{to}', Broadcast::class);
             $routes->add('/clean', CleanDataFolder::class);
+            $routes->add('/database', DatabaseInformation::class);
             $routes->add('/delete-path', DeletePath::class);
             $routes->add('/email', EmailPreferences::class);
             $routes->add('/fix-level-0-media', FixLevel0Media::class);
@@ -267,6 +273,7 @@ class WebRoutes
             $routes->add('/trees/delete/{tree}', DeleteTreeAction::class);
             $routes->add('/users-cleanup', UsersCleanup::class);
             $routes->add('/map-data-add{/parent_id}', MapDataAdd::class);
+            $routes->add('/map-data-coordinates', MapDataCoordinates::class);
             $routes->add('/map-data-delete/{location_id}', MapDataDelete::class);
             $routes->add('/map-data-delete-unused', MapDataDeleteUnused::class);
             $routes->add('/map-data-edit/{location_id}', MapDataEdit::class);
@@ -361,6 +368,7 @@ class WebRoutes
             $routes->add('/autocomplete/citation', AutoCompleteCitation::class);
             $routes->add('/autocomplete/folder', AutoCompleteFolder::class);
             $routes->add('/autocomplete/place', AutoCompletePlace::class);
+            $routes->add('/tom-select-relatives/{xref}', TomSelectRelatives::class);
             $routes->add('/add-child-to-family/{xref}/{sex}', AddChildToFamily::class);
             $routes->add('/add-fact/{xref}/{fact}', AddNewFact::class);
             $routes->add('/add-fact/{xref}', SelectNewFact::class);
@@ -405,6 +413,8 @@ class WebRoutes
 
         // User routes with a tree.
         $routes->group('/tree/{tree}', [AuthLoggedIn::class], static function (RouteCollection $routes): void {
+            $routes->add('/messages', Messages::class);
+            $routes->add('/messages-data', MessagesData::class);
             $routes->add('/message-select', MessageSelect::class);
             $routes->add('/message-compose', Message::class);
             $routes->add('/my-page', UserPage::class);
