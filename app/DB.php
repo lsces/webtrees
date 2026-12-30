@@ -21,6 +21,7 @@ namespace Fisharebest\Webtrees;
 
 use Fisharebest\Database\DB as BaseDB;
 use Fisharebest\Database\Driver;
+use Fisharebest\Database\Information\FirebirdServiceStatistics;
 use PDO;
 use Pdo\Firebird;
 use Pdo\Mysql;
@@ -122,6 +123,11 @@ final class DB extends BaseDB
         }
 
         parent::attach(pdo: $pdo, prefix: $prefix);
+
+        // Local change.  Firebird cannot report per-table sizes through SQL; the Services API can (needs ext-interbase).
+        if ($driver === Driver::Firebird->value) {
+            parent::connection()->setServiceStatistics(new FirebirdServiceStatistics($host, $username, $password, $database));
+        }
     }
 
     public static function driverName(): string
